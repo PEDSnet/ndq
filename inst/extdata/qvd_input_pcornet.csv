@@ -1,3 +1,3 @@
-﻿check_id,check_description,table,schema,value_field,concept_field,vocabulary_field,conceptset_name,filter_logic
-ht,Height,vital,cdm,ht,,,,
-hgb,Hemoglobin,lab_result_cm,cdm,result_num,lab_loinc,,hemoglobin,
+check_id,check_description,cohort_definition,cohort_schema,cohort_table,table,schema,value_field,concept_field,vocabulary_field,conceptset_name,filter_logic
+ht,Height,All patients,cdm,demographic,vital,cdm,ht,,,,
+hgb,Hemoglobin,Males with hypertension,result,qvd_cht,lab_result_cm,cdm,result_num,lab_loinc,,hemoglobin,

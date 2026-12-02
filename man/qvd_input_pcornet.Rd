@@ -10,6 +10,9 @@
 \describe{
 \item{check_id}{A short string "code" used to identify the specific check (ex: de, de_rx)}
 \item{check_description}{A longer description of the check (ex: full drug_exposure table, prescribed drugs based on drug_type_concept_id)}
+\item{cohort_definition}{The definition of the specific cohort used to identify patients with the concept of interest}
+\item{cohort_schema}{The schema where the cohort_table is kept. Use \code{cdm} to use the pre-configured \code{cdm_schema}, \code{result} to use the preconfigured \code{results_schema}, or input the exact name of the schema.}
+\item{cohort_table}{The name of the CDM or pre-computed results table where the cohort has been stored}
 \item{schema}{The schema where the data is kept. Use \code{cdm} to use the pre-configured \code{cdm_schema}, \code{result} to use the preconfigured \code{results_schema}, or input the exact name of the schema.}
 \item{table}{The name of the CDM or pre-computed results table where the relevant data is kept}
 \item{value_field}{The field in the table that contains the quantitative variable}

@@ -10,17 +10,11 @@
 #' @param qvd_tbl *tabular input* || **required**
 #'
 #'  The primary input table that contains descriptive information about the variables
-#'  to be examined by the function. It should define each variable and point the
-#'  system to the appropriate column with quantitative information.
+#'  to be examined by the function and which cohort should be the target. It should
+#'  define each variable and point the system to the appropriate column with
+#'  quantitative information.
 #'
 #'  see `?qvd_input_omop` or `?qvd_input_pcornet` for examples of the input structure
-#'
-#' @param qvd_cohort *tabular input* || **required**
-#'
-#'  A table defining the specific subset of patients for which variable information
-#'  should be summarised. A more specific cohort of patients is recommended to
-#'  make it easier to assess whether certain values are plausible
-#'  (i.e. height or lab results)
 #'
 #' @param compute_trimmed *boolean* || defaults to `TRUE`
 #'
@@ -55,15 +49,13 @@
 #'
 #' # Use this as your input to the QVD function
 #' \dontrun{
-#' my_qvd_rslt <- check_qvd(qvd_tbl = ndq::dp_input_omop,
-#'                          qvd_cohort = my_cohort,
+#' my_qvd_rslt <- check_qvd(qvd_tbl = ndq::qvd_input_omop,
 #'                          compute_trimmed = TRUE,
 #'                          omop_or_pcornet = 'omop',
 #'                          check_string = 'qvd')
 #' }
 #'
 check_qvd <- function(qvd_tbl,
-                      qvd_cohort,
                       compute_trimmed = TRUE,
                       omop_or_pcornet = 'omop',
                       check_string = 'qvd'){
@@ -98,6 +90,12 @@ check_qvd <- function(qvd_tbl,
 
       person_col <- 'patid'
     }
+
+    ## Get cohort
+    qvd_cohort <- pick_schema(schema = qvd_list[[i]]$cohort_schema,
+                              table = qvd_list[[i]]$cohort_table,
+                              db = config('db_src')) %>%
+      select(site, !!sym(person_col))
 
     ## Build table
     if(!is.na(qvd_list[[i]]$filter_logic)){
@@ -145,28 +143,28 @@ check_qvd <- function(qvd_tbl,
     stat_sum <- get_values %>%
       group_by(check_description, .add = TRUE) %>%
       summarise(n_obs = n(),
-                mean_val = mean(as.numeric(value_col), na.rm = TRUE),
-                median_val = median(as.numeric(value_col), na.rm = TRUE),
-                sd_val = sd(as.numeric(value_col), na.rm = TRUE),
-                q1_val = quantile(as.numeric(value_col), 0.25, na.rm = TRUE),
-                q3_val = quantile(as.numeric(value_col), 0.75, na.rm = TRUE),
-                min_val = min(as.numeric(value_col), na.rm = TRUE),
-                max_val = max(as.numeric(value_col), na.rm = TRUE),
+                var_mean = mean(as.numeric(value_col), na.rm = TRUE),
+                var_median = median(as.numeric(value_col), na.rm = TRUE),
+                var_sd = sd(as.numeric(value_col), na.rm = TRUE),
+                var_q1 = quantile(as.numeric(value_col), 0.25, na.rm = TRUE),
+                var_q3 = quantile(as.numeric(value_col), 0.75, na.rm = TRUE),
+                var_min = min(as.numeric(value_col), na.rm = TRUE),
+                var_max = max(as.numeric(value_col), na.rm = TRUE),
                 skewness = compute_skewness(as.numeric(value_col))) %>%
       mutate(across(where(is.numeric), ~replace_na(., NA))) %>%
-      mutate(pearsons_skew = (3 * (mean_val - median_val)) / sd_val) %>%
+      mutate(pearsons_skew = (3 * (var_mean - var_median)) / var_sd) %>%
       add_meta(check_lib = check_string)
 
     low_whisk <- get_values %>%
       group_by(check_description, .add = TRUE) %>%
-      left_join(stat_sum %>% distinct(check_description, q1_val, q3_val)) %>%
-      filter(value_col <= (q1_val - (1.5 * (q3_val - q1_val)))) %>%
+      left_join(stat_sum %>% distinct(check_description, var_q1, var_q3)) %>%
+      filter(value_col <= (var_q1 - (1.5 * (var_q3 - var_q1)))) %>%
       summarise(low_whisk = as.numeric(max(value_col)))
 
     upper_whisk <- get_values %>%
       group_by(check_description, .add = TRUE) %>%
-      left_join(stat_sum %>% distinct(check_description, q1_val, q3_val)) %>%
-      filter(value_col >= (q3_val + (1.5 * (q3_val - q1_val)))) %>%
+      left_join(stat_sum %>% distinct(check_description, var_q1, var_q3)) %>%
+      filter(value_col >= (var_q3 + (1.5 * (var_q3 - var_q1)))) %>%
       summarise(upper_whisk = as.numeric(min(value_col)))
 
     stat_rslt[[i]] <- stat_sum %>%
@@ -256,7 +254,7 @@ process_qvd <- function(qvd_results,
   }else{cli::cli_abort('Incorrect input for rslt_source. Please set the rslt_source to either local, csv, or remote')}
 
   qvd_final <- qvd_int %>%
-    mutate(check_name_app = paste0(check_name, '_person'))
+    mutate(check_name_app = paste0(check_name, '_row'))
 
   return(qvd_final)
 }

@@ -21,4 +21,5 @@ utils::globalVariables(c('.', 'accepted_value', 'application', 'best_rows', 'che
                        'tot_viol_ct', 'row_cts', 'row_pts', 'row_visits', 'check_application',
                        'check_domain', 'full_description','dob_use', 'implausible_row', 'prop_implausible',
                        'time_bw_events', 'implausible_type', 'best_notbest', 'default_to',
-                       'q1_val', 'q3_val', 'low_lv', 'top_lv', 'value_col', 'value_freq', 'sd_val'))
+                       'var_mean', 'var_median', 'low_lv', 'top_lv', 'value_col', 'value_freq', 'var_sd',
+                       'var_q1', 'var_q3', 'var_max', 'var_min', 'n_obs', 'total_obs'))

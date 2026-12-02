@@ -6,7 +6,6 @@
 \usage{
 check_qvd(
   qvd_tbl,
-  qvd_cohort,
   compute_trimmed = TRUE,
   omop_or_pcornet = "omop",
   check_string = "qvd"
@@ -16,17 +15,11 @@ check_qvd(
 \item{qvd_tbl}{\emph{tabular input} || \strong{required}
 
 The primary input table that contains descriptive information about the variables
-to be examined by the function. It should define each variable and point the
-system to the appropriate column with quantitative information.
+to be examined by the function and which cohort should be the target. It should
+define each variable and point the system to the appropriate column with
+quantitative information.
 
 see \code{?qvd_input_omop} or \code{?qvd_input_pcornet} for examples of the input structure}
-
-\item{qvd_cohort}{\emph{tabular input} || \strong{required}
-
-A table defining the specific subset of patients for which variable information
-should be summarised. A more specific cohort of patients is recommended to
-make it easier to assess whether certain values are plausible
-(i.e. height or lab results)}
 
 \item{compute_trimmed}{\emph{boolean} || defaults to \code{TRUE}
 
@@ -65,8 +58,7 @@ ndq::qvd_input_pcornet
 
 # Use this as your input to the QVD function
 \dontrun{
-my_qvd_rslt <- check_qvd(qvd_tbl = ndq::dp_input_omop,
-                         qvd_cohort = my_cohort,
+my_qvd_rslt <- check_qvd(qvd_tbl = ndq::qvd_input_omop,
                          compute_trimmed = TRUE,
                          omop_or_pcornet = 'omop',
                          check_string = 'qvd')

@@ -78,18 +78,41 @@ summarize_large_n <- function(dq_output,
                accepted_value=case_when(is.na(accepted_value)~TRUE,
                                         TRUE~FALSE))
     }
-    summ_dat <- dq_output %>%
-      collect() %>%
-      group_by(!!!syms(grp_vars)) %>%
-      summarise(max_val = max(!!sym(num_col)),
-                min_val = min(!!sym(num_col)),
-                q1 = quantile(!!sym(num_col), 0.25),
-                q3 = quantile(!!sym(num_col), 0.75),
-                mean_val = mean(!!sym(num_col)),
-                median_val = median(!!sym(num_col)))
+    if(check_string %in% 'qvd'){
+      summ_dat <- dq_output %>%
+        collect() %>%
+        group_by(!!!syms(grp_vars)) %>%
+        mutate(total_obs = sum(n_obs)) %>%
+        summarise(max_val = max(var_max),
+                  min_val = min(var_min),
+                  median_val = metamedian::pool.med(var_median,
+                                                    n_obs)$pooled.est,
+                  q1 = metamedian::pool.med(var_median,
+                                            n_obs)$ci.lb,
+                  q3 = metamedian::pool.med(var_median,
+                                            n_obs)$ci.ub,
+                  q1_whisker = q1 - (1.5 * (q3-q1)),
+                  q3_whisker = q3 + (1.5 * (q3-q1)),
+                  mean_val = (sum(var_mean * n_obs)) / total_obs) %>%
+        select(-total_obs)
+    }else{
+      summ_dat <- dq_output %>%
+        collect() %>%
+        group_by(!!!syms(grp_vars)) %>%
+        summarise(max_val = max(!!sym(num_col)),
+                  min_val = min(!!sym(num_col)),
+                  q1 = quantile(!!sym(num_col), 0.25),
+                  q3 = quantile(!!sym(num_col), 0.75),
+                  mean_val = mean(!!sym(num_col)),
+                  median_val = median(!!sym(num_col)))
+    }
     if(shape=='long'){
-      summ_dat<-summ_dat%>%
-        pivot_longer(cols = c(max_val, min_val, q1, q3, mean_val, median_val),
+      col_names <- c('max_val', 'min_val', 'q1', 'q3', 'mean_val', 'median_val')
+      if('q1_whisker' %in% colnames(summ_dat)){
+        col_names <- col_names %>% append(c('q1_whisker', 'q3_whisker'))
+      }
+      summ_dat<-summ_dat %>%
+        pivot_longer(cols = col_names,
                      names_to = 'site',
                      values_to = num_col)
 

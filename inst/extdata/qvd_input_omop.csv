@@ -1,3 +1,3 @@
-﻿check_id,check_description,table,schema,value_field,concept_field,conceptset_name,filter_logic
-ht,Height,measurement,cdm,value_as_number,,,measurement_concept_id == 3036277
-hgb,Hemoglobin,measurement,cdm,value_as_number,measurement_concept_id,hemoglobin,
+check_id,check_description,cohort_definition,cohort_schema,cohort_table,table,schema,value_field,concept_field,conceptset_name,filter_logic
+ht,Height,All patients,cdm,person,measurement,cdm,value_as_number,,,measurement_concept_id == 3036277
+hgb,Hemoglobin,Males with hypertension,result,qvd_cht,measurement,cdm,value_as_number,measurement_concept_id,hemoglobin,
