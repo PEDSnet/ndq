@@ -27,6 +27,22 @@ A dataframe or CSV file with 6 columns
   A longer description of the check (ex: full drug_exposure table,
   prescribed drugs based on drug_type_concept_id)
 
+- cohort_definition:
+
+  The definition of the specific cohort used to identify patients with
+  the concept of interest
+
+- cohort_schema:
+
+  The schema where the cohort_table is kept. Use `cdm` to use the
+  pre-configured `cdm_schema`, `result` to use the preconfigured
+  `results_schema`, or input the exact name of the schema.
+
+- cohort_table:
+
+  The name of the CDM or pre-computed results table where the cohort has
+  been stored
+
 - schema:
 
   The schema where the data is kept. Use `cdm` to use the pre-configured

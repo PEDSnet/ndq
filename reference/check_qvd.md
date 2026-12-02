@@ -11,7 +11,6 @@ help visualize the results without the most extreme outliers.
 ``` r
 check_qvd(
   qvd_tbl,
-  qvd_cohort,
   compute_trimmed = TRUE,
   omop_or_pcornet = "omop",
   check_string = "qvd"
@@ -25,24 +24,15 @@ check_qvd(
   *tabular input* \|\| **required**
 
   The primary input table that contains descriptive information about
-  the variables to be examined by the function. It should define each
-  variable and point the system to the appropriate column with
-  quantitative information.
+  the variables to be examined by the function and which cohort should
+  be the target. It should define each variable and point the system to
+  the appropriate column with quantitative information.
 
   see
   [`?qvd_input_omop`](https://pedsnet.github.io/ndq/reference/qvd_input_omop.md)
   or
   [`?qvd_input_pcornet`](https://pedsnet.github.io/ndq/reference/qvd_input_pcornet.md)
   for examples of the input structure
-
-- qvd_cohort:
-
-  *tabular input* \|\| **required**
-
-  A table defining the specific subset of patients for which variable
-  information should be summarised. A more specific cohort of patients
-  is recommended to make it easier to assess whether certain values are
-  plausible (i.e. height or lab results)
 
 - compute_trimmed:
 
@@ -99,8 +89,7 @@ ndq::qvd_input_pcornet
 
 # Use this as your input to the QVD function
 if (FALSE) { # \dontrun{
-my_qvd_rslt <- check_qvd(qvd_tbl = ndq::dp_input_omop,
-                         qvd_cohort = my_cohort,
+my_qvd_rslt <- check_qvd(qvd_tbl = ndq::qvd_input_omop,
                          compute_trimmed = TRUE,
                          omop_or_pcornet = 'omop',
                          check_string = 'qvd')
