@@ -171,6 +171,7 @@ check_qvd <- function(qvd_tbl,
       left_join(low_whisk) %>%
       left_join(upper_whisk) %>%
       mutate(check_description = qvd_list[[i]]$check_description,
+             cohort_definition = qvd_list[[i]]$cohort_definition,
              check_name = paste0(check_string, '_', qvd_list[[i]]$check_id))
 
     rm(tbl_use)
